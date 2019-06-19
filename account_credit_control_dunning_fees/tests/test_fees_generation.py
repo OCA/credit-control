@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Copyright 2014-2017 Camptocamp SA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 from odoo.tests import common
@@ -8,7 +7,7 @@ class FixedFeesTester(common.TransactionCase):
 
     def setUp(self):
         """Initialize credit control level mock to test fees computations"""
-        super(FixedFeesTester, self).setUp()
+        super().setUp()
         self.currency_model = self.env['res.currency']
         self.euro = self.currency_model.search([('name', '=', 'EUR')])
         self.assertTrue(self.euro)
