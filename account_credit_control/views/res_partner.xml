@@ -3,7 +3,7 @@
     <record id="act_partner_credit_communication" model="ir.actions.act_window">
         <field name="name">Credit Control Communication</field>
         <field
-            name="groups_id"
+            name="group_ids"
             eval="[(4, ref('account_credit_control.group_account_credit_control_manager')), (4, ref('account_credit_control.group_account_credit_control_user'))]"
         />
         <field name="domain">[('partner_id', '=', active_id)]</field>
@@ -37,7 +37,7 @@
                     type="action"
                     name="%(act_partner_credit_communication)d"
                     invisible="credit_control_communication_count == 0"
-                    icon="fa-comments-o"
+                    icon="forum"
                     groups="account_credit_control.group_account_credit_control_manager,account_credit_control.group_account_credit_control_user"
                 >
                     <field
@@ -52,7 +52,7 @@
                     type="action"
                     name="%(act_partner_credit_relation_relation)d"
                     invisible="credit_control_count == 0"
-                    icon="fa-tasks"
+                    icon="checklist"
                     groups="account_credit_control.group_account_credit_control_manager,account_credit_control.group_account_credit_control_user"
                 >
                     <field
