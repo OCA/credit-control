@@ -37,7 +37,9 @@ class FeesComputer(models.BaseModel):
         """
         if level_fees_type == "fixed":
             return self.compute_fixed_fees
-        raise NotImplementedError(self.env._("fees type %s is not supported", level_fees_type))
+        raise NotImplementedError(
+            self.env._("fees type %s is not supported", level_fees_type)
+        )
 
     @api.model
     def _compute_fees(self, credit_lines):

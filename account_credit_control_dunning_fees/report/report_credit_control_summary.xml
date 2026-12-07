@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
-  <template
+    <template
         id="report_credit_control_summary_document_fees"
         inherit_id="account_credit_control.report_credit_control_summary_document"
         priority="100"
     >
-    <xpath expr="//table[@id='summary_table']/thead/tr/th[last()]" position="before">
-      <th class="text-right">Fees</th>
-    </xpath>
-    <xpath expr="//table[@id='summary_table']/tbody/tr/td[last()]" position="before">
-      <td class="text-right">
-        <span t-field="l.dunning_fees_amount" />
-      </td>
-    </xpath>
-    <xpath expr="//span[@t-field='l.balance_due']" position="attributes">
-      <!-- Include fees in the existing monetary total, retaining its currency options. -->
-      <attribute name="t-field">l.balance_due_total</attribute>
-    </xpath>
-  </template>
-
+        <xpath
+            expr="//table[@id='summary_table']/thead/tr/th[last()]"
+            position="before"
+        >
+            <th class="text-right">Fees</th>
+        </xpath>
+        <xpath
+            expr="//table[@id='summary_table']/tbody/tr/td[last()]"
+            position="before"
+        >
+            <td class="text-right">
+                <span t-field="l.dunning_fees_amount" />
+            </td>
+        </xpath>
+        <xpath expr="//span[@t-field='l.balance_due']" position="attributes">
+            <!-- Include fees in the existing monetary total, retaining its currency options. -->
+            <attribute name="t-field">l.balance_due_total</attribute>
+        </xpath>
+    </template>
 </odoo>

@@ -15,8 +15,7 @@ class CreditControlPolicy(models.Model):
     dunning_currency_id = fields.Many2one(
         "res.currency",
         string="Fees currency",
-        help="Currency of the dunning fees. If empty, it takes the "
-        "company's currency.",
+        help="Currency of the dunning fees. If empty, it takes the company's currency.",
     )
 
     # planned type are fixed, percent, compound
