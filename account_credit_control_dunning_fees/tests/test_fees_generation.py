@@ -1,9 +1,12 @@
 # Copyright 2014-2017 Camptocamp SA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo.tests import common
+from odoo.tests import tagged
+
+from odoo.addons.base.tests.common import BaseCommon
 
 
-class FixedFeesTester(common.TransactionCase):
+@tagged("post_install", "-at_install")
+class FixedFeesTester(BaseCommon):
     def setUp(self):
         """Initialize credit control level mock to test fees computations"""
         super().setUp()

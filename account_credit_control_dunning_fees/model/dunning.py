@@ -1,6 +1,6 @@
 # Copyright 2014-2017 Camptocamp SA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class FeesComputer(models.BaseModel):
@@ -37,7 +37,7 @@ class FeesComputer(models.BaseModel):
         """
         if level_fees_type == "fixed":
             return self.compute_fixed_fees
-        raise NotImplementedError(_("fees type %s is not supported") % level_fees_type)
+        raise NotImplementedError(self.env._("fees type %s is not supported", level_fees_type))
 
     @api.model
     def _compute_fees(self, credit_lines):

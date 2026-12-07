@@ -13,12 +13,9 @@
         <span t-field="l.dunning_fees_amount" />
       </td>
     </xpath>
-    <xpath expr="//span[@t-field='l.balance_due']" position="replace">
-      <span
-                t-field="l.balance_due_total"
-                t-options='{"widget": "monetary",
-        "display_currency": l.currency_id or l.company_id.currency_id}'
-            />
+    <xpath expr="//span[@t-field='l.balance_due']" position="attributes">
+      <!-- Include fees in the existing monetary total, retaining its currency options. -->
+      <attribute name="t-field">l.balance_due_total</attribute>
     </xpath>
   </template>
 

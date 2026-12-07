@@ -1,6 +1,6 @@
 # Copyright 2014-2017 Camptocamp SA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
-from odoo import api, models
+from odoo import models
 
 
 class CreditControlRun(models.Model):
@@ -8,7 +8,6 @@ class CreditControlRun(models.Model):
 
     _inherit = "credit.control.run"
 
-    @api.returns("credit.control.line")
     def _generate_credit_lines(self):
         """Override method to add fees computation"""
         credit_lines = super()._generate_credit_lines()
