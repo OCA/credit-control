@@ -1,6 +1,9 @@
 # Copyright 2014-2017 Camptocamp SA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
+from lxml import html
+
 from odoo.tests import tagged
+from odoo.tools.misc import format_amount
 
 from odoo.addons.base.tests.common import BaseCommon
 
@@ -138,3 +141,43 @@ class FixedFeesTester(BaseCommon):
         self.euro_level.dunning_fixed_amount = 0.0
         fees = self.dunning_model.compute_fixed_fees(credit_line)
         self.assertEqual(fees, 0.0)
+
+    def _check_summary_fees(self, currency):
+        partner = self.env["res.partner"].new({"name": "Fee report", "lang": "en_US"})
+        line = self.line_model.new(
+            {
+                "company_id": self.company.id,
+                "currency_id": currency.id,
+                "dunning_fees_amount": 25.0,
+                "amount_due": 100.0,
+                "balance_due": 100.0,
+            }
+        )
+        communication = self.env["credit.control.communication"].new(
+            {
+                "partner_id": partner,
+                "contact_address_id": partner,
+                "company_id": self.company,
+                "currency_id": currency or self.company.currency_id,
+                "policy_level_id": self.euro_level,
+                "credit_control_line_ids": line,
+            }
+        )
+        rendered = self.env["ir.qweb"]._render(
+            "account_credit_control.report_credit_control_summary_document",
+            {"doc": communication, "report_type": "html"},
+        )
+        tree = html.fromstring(rendered)
+        header = tree.xpath("//table[@id='summary_table']/thead/tr/th")[-2]
+        fee_cell = tree.xpath("//table[@id='summary_table']/tbody/tr/td")[-2]
+        self.assertIn("text-end", header.get("class").split())
+        self.assertIn("text-end", fee_cell.get("class").split())
+        expected = format_amount(self.env, 25.0, currency or self.company.currency_id)
+        self.assertEqual(fee_cell.text_content().strip(), expected)
+        self.assertTrue(fee_cell.xpath(".//span[@class='oe_currency_value']"))
+
+    def test_summary_fees_currency(self):
+        self._check_summary_fees(self.usd)
+
+    def test_summary_fees_company_currency_fallback(self):
+        self._check_summary_fees(self.currency_model)
