@@ -1,7 +1,8 @@
 [project]
 name = "odoo-addons-oca-credit-control"
-version = "20.0.20261125.1"
+version = "20.0.20261209.0"
 dependencies = [
+    "odoo-addon-account_credit_control==20.0.*",
     "odoo-addon-account_financial_risk==20.0.*",
     "odoo-addon-sale_financial_risk==20.0.*",
     "odoo-addon-sale_financial_risk_info==20.0.*",
