@@ -41,7 +41,9 @@ class SaleOrder(models.Model):
             for order in self.filtered(
                 lambda so: not so.company_id.allow_overrisk_sale_confirmation
             ):
-                partner = order.partner_invoice_id.commercial_partner_id
+                # The salesperson of a delivery address may not be allowed to
+                # read the commercial partner that carries the risk
+                partner = order.partner_invoice_id.sudo().commercial_partner_id
                 exception_msg = order.evaluate_risk_message(partner)
                 if exception_msg:
                     return (

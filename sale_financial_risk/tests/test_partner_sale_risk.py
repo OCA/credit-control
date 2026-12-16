@@ -1,4 +1,5 @@
 # Copyright 2016-2018 Tecnativa - Carlos Dauden
+# Copyright 2026 Tecnativa - Sergio Teruel
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from odoo import fields
@@ -314,3 +315,59 @@ class TestPartnerSaleRisk(BaseCommon):
             allowed_company_ids=[company_b.id, main_company.id]
         ).action_confirm()
         self.assertEqual(order_main.state, "sale")
+
+    def test_sale_order_salesperson_without_commercial_partner_access(self):
+        """A salesperson restricted to their own customers confirms an order
+        for their delivery address whose commercial partner belongs to
+        another salesperson."""
+        salesman = new_test_user(
+            self.env,
+            login="test-own-salesman",
+            groups="sales_team.group_sale_salesman",
+        )
+        self.env["ir.rule"].create(
+            {
+                "name": "Own customers only",
+                "model_id": self.env.ref("base.model_res_partner").id,
+                "domain_force": "['|', ('user_id', '=', user.id),"
+                " ('id', '=', user.partner_id.id)]",
+                "groups": [(4, self.env.ref("sales_team.group_sale_salesman").id)],
+            }
+        )
+        other_salesman = new_test_user(self.env, login="test-other-salesman")
+        self.partner.write(
+            {
+                "is_company": True,
+                "user_id": other_salesman.id,
+                "risk_sale_order_include": True,
+                "credit_limit": 1000.0,
+            }
+        )
+        delivery = self.env["res.partner"].create(
+            {
+                "name": "Delivery address test",
+                "type": "delivery",
+                "parent_id": self.partner.id,
+                "user_id": salesman.id,
+            }
+        )
+        self.assertFalse(self.partner.with_user(salesman).has_access("read"))
+        order_vals = {
+            "partner_id": delivery.id,
+            "order_line": [
+                (0, 0, {"product_id": self.product.id, "price_unit": 115.0})
+            ],
+        }
+        order = self.env["sale.order"].with_user(salesman).create(order_vals)
+        self.assertEqual(order.partner_invoice_id, self.partner)
+        # Confirmed from the form, in a new request
+        self.env.invalidate_all()
+        order.action_confirm()
+        self.assertEqual(order.state, "sale")
+        self.partner.credit_limit = 100.0
+        order2 = self.env["sale.order"].with_user(salesman).create(order_vals)
+        self.env.invalidate_all()
+        wiz_dic = order2.action_confirm()
+        wiz = self.env[wiz_dic["res_model"]].browse(wiz_dic["res_id"])
+        self.assertEqual(wiz.partner_id, self.partner)
+        self.assertEqual(wiz.exception_msg, "Financial risk exceeded.\n")

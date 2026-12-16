@@ -3,5 +3,6 @@
   - Pedro M. Baeza
   - Ernesto Tejeda
   - Stefan Ungureanu
+  - Sergio Teruel
 - Agathe Mollé \<<agathe.molle@savoirfairelinux.com>\>
 - Ugne Sinkeviciene \<<ugne@versada.eu>\>
