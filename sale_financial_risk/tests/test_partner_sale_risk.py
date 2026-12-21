@@ -1,4 +1,4 @@
-# Copyright 2016-2018 Tecnativa - Carlos Dauden
+# Copyright 2016-2026 Tecnativa - Carlos Dauden
 # Copyright 2026 Tecnativa - Sergio Teruel
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
@@ -325,12 +325,15 @@ class TestPartnerSaleRisk(BaseCommon):
             login="test-own-salesman",
             groups="sales_team.group_sale_salesman",
         )
+        # As in sale_planner_calendar, partners without salesperson (like the
+        # company one) stay readable: other modules read them when confirming
+        # (website_sale_loyalty reads the time zone of the company partner)
         self.env["ir.rule"].create(
             {
                 "name": "Own customers only",
                 "model_id": self.env.ref("base.model_res_partner").id,
-                "domain_force": "['|', ('user_id', '=', user.id),"
-                " ('id', '=', user.partner_id.id)]",
+                "domain_force": "['|', '|', ('user_id', '=', user.id),"
+                " ('user_id', '=', False), ('id', '=', user.partner_id.id)]",
                 "groups": [(4, self.env.ref("sales_team.group_sale_salesman").id)],
             }
         )
