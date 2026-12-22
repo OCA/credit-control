@@ -211,11 +211,15 @@ class ResPartner(models.Model):
     def _compute_risk_remaining(self):
         for record in self:
             credit_limit = record.sudo().credit_limit
-            record.risk_remaining_value = credit_limit - record.risk_total
-            if credit_limit:
-                record.risk_remaining_percentage = round(
-                    100 * (credit_limit - record.risk_total) / credit_limit,
-                    2,
+            risk_total = max(record.risk_total, 0.0)
+            record.risk_remaining_value = min(credit_limit, credit_limit - risk_total)
+            if credit_limit > 0:
+                record.risk_remaining_percentage = min(
+                    100.0,
+                    round(
+                        100 * (credit_limit - risk_total) / credit_limit,
+                        2,
+                    ),
                 )
             else:
                 record.risk_remaining_percentage = 0
@@ -513,7 +517,10 @@ class ResPartner(models.Model):
             if credit_limit and amount > credit_limit:
                 risk_exception = True
                 amount_exceeded = amount - credit_limit
-            partner.risk_total = amount
+            # Credit notes can outweigh the other risk components, but a
+            # negative total would inflate the remaining credit above the
+            # partner credit limit.
+            partner.risk_total = max(amount, 0.0)
             partner.risk_amount_exceeded = amount_exceeded
             partner.risk_exception = risk_exception
 

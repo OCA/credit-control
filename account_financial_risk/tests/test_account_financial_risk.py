@@ -168,6 +168,46 @@ class TestPartnerFinancialRisk(BaseCommon):
         self.assertAlmostEqual(self.partner.risk_invoice_open, 550.0)
         self.assertTrue(self.partner.risk_allow_edit)
 
+    def test_credit_note_only_risk_is_floored_at_zero(self):
+        partner = self.env["res.partner"].create(
+            {
+                "name": "Partner credit note only",
+                "customer_rank": 1,
+                "property_account_receivable_id": self.account_customer.id,
+                "company_id": self.account_customer.company_ids[0].id,
+                "credit_limit": 800.0,
+                "risk_invoice_open_include": True,
+            }
+        )
+        credit_note = (
+            self.env["account.move"]
+            .with_context(default_move_type="out_refund")
+            .create(
+                {
+                    "partner_id": partner.id,
+                    "journal_id": self.journal_sale.id,
+                    "invoice_payment_term_id": False,
+                    "invoice_line_ids": [
+                        Command.create(
+                            {
+                                "name": "Credit note",
+                                "account_id": self.account_sale.id,
+                                "price_unit": 64.44,
+                                "quantity": 1,
+                                "tax_ids": [],
+                            },
+                        )
+                    ],
+                }
+            )
+        )
+        credit_note._post()
+        self.assertAlmostEqual(partner.risk_invoice_open, -64.44)
+        self.assertAlmostEqual(partner.risk_total, 0.0)
+        self.assertAlmostEqual(partner.risk_remaining_value, 800.0)
+        self.assertAlmostEqual(partner.risk_remaining_percentage, 100.0)
+        self.assertFalse(partner.risk_exception)
+
     def test_other_account_amount(self):
         self.move = (
             self.env["account.move"]

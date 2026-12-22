@@ -218,6 +218,45 @@ class TestPartnerSaleRisk(TransactionCase):
         self.assertAlmostEqual(line.risk_amount, 0.0)
         self.assertAlmostEqual(self.partner.risk_sale_order, 0.0)
 
+    def test_sale_order_and_credit_note_risk_is_floored_at_zero(self):
+        self.partner.write(
+            {
+                "credit_limit": 800.0,
+                "risk_invoice_open_include": True,
+                "risk_sale_order_include": True,
+            }
+        )
+        self.sale_order.action_confirm()
+        credit_note = (
+            self.env["account.move"]
+            .with_context(default_move_type="out_refund")
+            .create(
+                {
+                    "partner_id": self.partner.id,
+                    "journal_id": self.journal.id,
+                    "invoice_payment_term_id": False,
+                    "invoice_line_ids": [
+                        Command.create(
+                            {
+                                "name": "Credit note",
+                                "account_id": self.account_income.id,
+                                "price_unit": 200.0,
+                                "quantity": 1,
+                                "tax_ids": [],
+                            },
+                        )
+                    ],
+                }
+            )
+        )
+        credit_note._post()
+        self.assertAlmostEqual(self.partner.risk_sale_order, 115.0)
+        self.assertAlmostEqual(self.partner.risk_invoice_open, -200.0)
+        self.assertAlmostEqual(self.partner.risk_total, 0.0)
+        self.assertAlmostEqual(self.partner.risk_remaining_value, 800.0)
+        self.assertAlmostEqual(self.partner.risk_remaining_percentage, 100.0)
+        self.assertFalse(self.partner.risk_exception)
+
     def test_open_risk_pivot_info(self):
         action = self.partner.with_context(
             open_risk_field="risk_sale_order"
