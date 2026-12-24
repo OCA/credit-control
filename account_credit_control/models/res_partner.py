@@ -90,14 +90,13 @@ class ResPartner(models.Model):
     def _check_credit_policy(self):
         """Ensure that policy on partner are limited to the account policy"""
         # sudo needed for those w/o permission that duplicate records
-        for partner in self:
-            if (
-                not partner.property_account_receivable_id
-                or not partner.sudo().credit_policy_id
-            ):
-                continue
+        for partner in self.sudo():
+            policy = partner.credit_policy_id
+            # the policy is shared by all companies, the account is not
+            partner = partner.with_company(policy.company_id)
             account = partner.property_account_receivable_id
-            policy = partner.sudo().credit_policy_id
+            if not account or not policy:
+                continue
 
             try:
                 policy.check_policy_against_account(account)
