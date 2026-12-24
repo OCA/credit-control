@@ -2,6 +2,7 @@
 # Copyright 2020 Manuel Calero - Tecnativa
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 from odoo.exceptions import ValidationError
+from odoo.fields import Command
 from odoo.tests import tagged
 
 from odoo.addons.base.tests.common import BaseCommon
@@ -38,6 +39,59 @@ class TestCreditControlPolicyLevel(BaseCommon):
         policy.write({"account_ids": [(6, 0, [self.account.id])]})
         self.partner.property_account_receivable_id = self.account.id
         self.partner.credit_policy_id = policy.id
+
+    def _create_company_2_account(self):
+        company_2 = self.env["res.company"].create({"name": "Company 2"})
+        account_2 = (
+            self.env["account.account"]
+            .with_company(company_2)
+            .create(
+                {
+                    "code": "400002",
+                    "name": "Test company 2",
+                    "account_type": "asset_receivable",
+                    "reconcile": True,
+                    "company_ids": [Command.set(company_2.ids)],
+                }
+            )
+        )
+        self.partner.with_company(company_2).property_account_receivable_id = account_2
+        return company_2, account_2
+
+    def test_check_credit_policy_other_company_account(self):
+        company_2, account_2 = self._create_company_2_account()
+        policy = self.env["credit.control.policy"].create(
+            {
+                "name": "Policy company 1",
+                "company_id": self.env.company.id,
+                "account_ids": [Command.set(self.account.ids)],
+            }
+        )
+        contact = self.env["res.partner"].create(
+            {
+                "name": "Contact 1",
+                "property_account_receivable_id": self.account.id,
+                "credit_policy_id": policy.id,
+            }
+        )
+        contact.parent_id = self.partner
+        self.assertEqual(contact.credit_policy_id, policy)
+        self.assertEqual(contact.property_account_receivable_id, self.account)
+        self.assertEqual(
+            contact.with_company(company_2).property_account_receivable_id, account_2
+        )
+
+    def test_check_credit_policy_from_other_company(self):
+        company_2, account_2 = self._create_company_2_account()
+        policy = self.env["credit.control.policy"].create(
+            {
+                "name": "Policy company 1",
+                "company_id": self.env.company.id,
+                "account_ids": [Command.set(account_2.ids)],
+            }
+        )
+        with self.assertRaises(ValidationError):
+            self.partner.with_company(company_2).credit_policy_id = policy
 
     def test_search_credit_policy(self):
         """
